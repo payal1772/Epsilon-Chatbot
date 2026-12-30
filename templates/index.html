@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Epsilon data assistant</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="chat">
+    <header>
+      <div class="header-top">
+        <h1>Epsilon data assistant</h1>
+        <button type="button" id="theme-toggle">🌙 Dark mode</button>
+      </div>
+      <p>Ask about your data, tables or columns.{% if offline %} Running offline.{% endif %}</p>
+    </header>
+    <div id="log" aria-live="polite">
+      <div class="msg bot">Hello! Ask me about your project data.</div>
+    </div>
+    <div id="chips">
+      <button type="button">What is your purpose?</button>
+      <button type="button">What tables are available?</button>
+      <button type="button">What is PROJECT_CODE?</button>
+    </div>
+    <form id="form">
+      <input id="input" aria-label="Message" placeholder="Type a message" maxlength="1000" autocomplete="off" required>
+      <button id="send">Send</button>
+    </form>
+  </main>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

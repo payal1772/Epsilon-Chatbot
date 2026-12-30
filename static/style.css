@@ -1,0 +1,22 @@
+:root { color-scheme:light; --bg:#e8edf2; --panel:#fff; --ink:#172b3a; --muted:#566977; --accent:#0f5c6e; --bot:#eef3f6; --line:#cfd9e0; }
+:root[data-theme="dark"] { color-scheme:dark; --bg:#0f1a22; --panel:#172630; --ink:#e6eef3; --muted:#9db0bd; --accent:#2b7f93; --bot:#213441; --line:#31485a; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 "Segoe UI", system-ui, sans-serif; }
+.chat { display:flex; flex-direction:column; max-width:680px; height:100dvh; margin:auto; background:var(--panel); }
+header { padding:16px 20px; border-bottom:3px solid var(--accent); }
+.header-top { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+h1 { margin:0; font-size:1.25rem; }
+header p { margin:2px 0 0; color:var(--muted); font-size:.9rem; }
+#log { flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:10px; padding:20px; }
+.msg { max-width:80%; padding:10px 14px; border-radius:12px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.bot { align-self:flex-start; background:var(--bot); border-bottom-left-radius:2px; }
+.user { align-self:flex-end; background:var(--accent); color:#fff; border-bottom-right-radius:2px; }
+#chips { display:flex; flex-wrap:wrap; gap:8px; padding:0 20px 12px; }
+button, input { font:inherit; border-radius:8px; }
+button { cursor:pointer; border:1px solid var(--line); background:transparent; color:var(--ink); padding:6px 12px; }
+#theme-toggle { background:var(--bot); border-radius:20px; font-size:13px; white-space:nowrap; }
+form { display:flex; gap:8px; padding:12px 20px 20px; border-top:1px solid var(--line); }
+input { flex:1; min-width:0; padding:10px 12px; border:1px solid var(--line); background:var(--panel); color:var(--ink); }
+#send { background:var(--accent); border-color:var(--accent); color:#fff; }
+button:disabled { opacity:.5; cursor:wait; }
+button:focus-visible, input:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
