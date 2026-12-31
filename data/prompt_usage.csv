@@ -1,0 +1,9 @@
+timestamp,response_type,input_tokens,output_tokens,cached_tokens,total_tokens
+2026-12-31T11:46:13,list_tables,8677,124,0,8801
+2026-12-31T11:46:19,exact,0,0,0,0
+2026-12-31T14:13:00,quick,0,0,0,0
+2026-12-31T14:16:19,locations,667,64,0,731
+2026-12-31T14:36:20,row_count,679,62,0,741
+2026-12-31T14:36:29,unclear,730,31,0,761
+2026-12-31T14:36:45,purpose,8793,19,0,8812
+2026-12-31T14:37:48,values,768,29,0,797
