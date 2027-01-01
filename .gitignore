@@ -12,13 +12,13 @@ catalog.db.tmp
 __pycache__/
 *.pyc
 
+# Generated usage reports
+data/usage_report.csv
+data/prompt_usage.csv
+
 # Logs
 *.log
 
 # Editor and OS files
 .vscode/
 Thumbs.db
-
-
-Epsilon data assistant a better architecture/
-Epsilon data assistant a better architecture.md

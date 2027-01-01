@@ -1,13 +1,9 @@
-"""Read catalog.db and data/descriptions.csv, and look names up."""
-import csv
+"""Look names up in the catalog."""
 import re
-import sqlite3
-from contextlib import closing
-from pathlib import Path
 
-ROOT = Path(__file__).parent
-CATALOG = ROOT / "catalog.db"
-DESCRIPTIONS = ROOT / "data" / "descriptions.csv"
+from epsilon import config
+from epsilon.catalog.descriptions import format_notes, read_descriptions
+from epsilon.catalog.store import read_rows
 
 # Only short "what is X" / "where is X" questions skip the model.
 EXACT = re.compile(
@@ -15,39 +11,24 @@ EXACT = re.compile(
     r"([A-Za-z0-9_]+)(?:\s+(column|table))?\s*\??\s*$", re.IGNORECASE)
 
 
-def read_descriptions(path):
-    """{(db, schema, table, column): (meaning, synonyms)}. Blank cells mean 'any'."""
-    if not path.exists():
-        return {}
-    with path.open(encoding="utf-8-sig", newline="") as f:
-        return {
-            tuple((row.get(k) or "").strip().lower() for k in ("database", "schema", "table", "column")):
-                ((row.get("meaning") or "").strip(), (row.get("synonyms") or "").strip())
-            for row in csv.DictReader(f)
-        }
-
-
 class Catalog:
-    def __init__(self, path=CATALOG, descriptions=DESCRIPTIONS):
-        if not path.exists():
-            raise FileNotFoundError("catalog.db is missing. Run: python sync_catalog.py")
-        with closing(sqlite3.connect(path)) as conn:
-            rows = conn.execute(
-                "SELECT db, schema_name, table_name, column_name FROM columns "
-                "ORDER BY 1, 2, 3, 4").fetchall()
+    def __init__(self, path=config.CATALOG, descriptions=config.DESCRIPTIONS):
+        rows = read_rows(path)
         docs = read_descriptions(descriptions)
 
         self.tables = []
+        self.columns = {}        # full table name -> its column names
         self.known = {}          # lower-case full name -> full name
         self.notes = {}          # full name -> (meaning, synonyms)
         self.by_column = {}      # lower-case column -> full names
         self.by_table = {}       # lower-case table -> full names
-        columns = []
+        names = []
         for db, schema, table, column in rows:
             table_name = f"[{db}].[{schema}].[{table}]"
             name = f"{table_name}.[{column}]"
             d, s, t, c = db.lower(), schema.lower(), table.lower(), column.lower()
-            columns.append(name)
+            names.append(name)
+            self.columns.setdefault(table_name, []).append(column)
             self.known[name.lower()] = name
             self.by_column.setdefault(c, []).append(name)
             note = docs.get((d, s, t, c)) or docs.get(("", "", t, c)) or docs.get(("", "", "", c))
@@ -61,10 +42,8 @@ class Catalog:
                 if table_note:
                     self.notes[table_name] = table_note
 
-        self.schema_text = "\n".join(columns)
-        self.notes_text = "\n".join(
-            f"{name}: {meaning}" + (f" (also called: {synonyms})" if synonyms else "")
-            for name, (meaning, synonyms) in self.notes.items())
+        self.schema_text = "\n".join(names)
+        self.notes_text = format_notes(self.notes.items())
 
     def describe(self, name):
         meaning = self.notes.get(name, ("", ""))[0]

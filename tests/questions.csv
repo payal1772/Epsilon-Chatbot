@@ -1,0 +1,4 @@
+question,expected
+# expected = the full column name (several separated by ;) or not_found
+# Which column has the project code?,[YourDb].[dbo].[Projects].[PROJECT_CODE]
+# What is the weather today?,not_found

@@ -2,6 +2,8 @@
 import math
 import re
 
+from epsilon.catalog.descriptions import format_notes
+
 MAX_TABLES = 6
 STOPWORDS = set("a an and are be by can column data do does for find from give how i in is it me my "
                 "of on or our show stored table tell that the there this to we what where which who with".split())
@@ -15,11 +17,7 @@ def words(text):
 
 def select(catalog, question):
     """Return (schema_text, notes_text) for the best tables, or None if nothing matches."""
-    columns = {}
-    for names in catalog.by_column.values():
-        for name in names:
-            table, column = name.rsplit(".[", 1)
-            columns.setdefault(table, []).append(column.rstrip("]"))
+    columns = catalog.columns
 
     own, all_words = {}, {}
     for table, cols in columns.items():
@@ -41,8 +39,7 @@ def select(catalog, question):
     best = sorted(scores, key=lambda t: (-scores[t], t))[:MAX_TABLES]
     schema = "Each line is a table, then its columns. Write a column as table.[column].\n" + "\n".join(
         f"{t}: " + ", ".join(f"[{c}]" for c in sorted(columns[t])) for t in best)
-    notes = "\n".join(
-        f"{name}: {meaning}" + (f" (also called: {synonyms})" if synonyms else "")
-        for name, (meaning, synonyms) in catalog.notes.items()
+    notes = format_notes(
+        (name, note) for name, note in catalog.notes.items()
         if name in best or name.rsplit(".[", 1)[0] in best)
     return schema, notes
