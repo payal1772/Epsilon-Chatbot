@@ -1,12 +1,15 @@
 # Secrets
 .env
+# Python virtual environments
+.venv/
+venv/
+env/
+
  
 # Generated catalog (company table and column names)
 catalog.db
 catalog.db.tmp
  
-# Virtual environment
-venv/
  
 # Python cache
 __pycache__/
