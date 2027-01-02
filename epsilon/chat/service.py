@@ -1,7 +1,7 @@
 """Choose how to answer a message, cheapest way first."""
 from epsilon.catalog import search
 from epsilon.chat import llm, quick, replies
-from epsilon.chat.metadata_questions import column_description, table_purpose
+from epsilon.chat.metadata_questions import column_description, column_tables, table_purpose
 
 
 def respond(messages, catalog):
@@ -13,9 +13,11 @@ def respond(messages, catalog):
     if reply:
         return reply, _info("quick")
 
-    # 2. "What is this table / column for?", answered from the metadata tables.
+    # 2. Table and column questions, answered from the metadata tables.
     earlier = [m["content"] for m in messages[:-1] if m["role"] == "user"]
-    result = table_purpose(question, earlier) or column_description(question)
+    result = (column_tables(question, catalog)
+              or table_purpose(question, earlier)
+              or column_description(question))
     if result:
         reply, name = result
         return reply, _info("description", [name])

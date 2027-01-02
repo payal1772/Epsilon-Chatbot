@@ -1,4 +1,5 @@
-"""Recognise "what is this table/column for?" questions and reply from metadata. No model call."""
+"""Recognise table and column questions and reply from metadata. No model call."""
+import logging
 import re
 
 from epsilon.fabric import metadata
@@ -7,8 +8,18 @@ DATA_REQUEST = re.compile(r"\b(how many|rows?|records?|total|count)\b", re.IGNOR
 REFERS_BACK = re.compile(r"\b(this|that|the same) (table|view)\b|\bit\b", re.IGNORECASE)
 ASKS = re.compile(r"\b(purpose|describe|description|used for|what does)\b", re.IGNORECASE)
 TABLE_NAME = re.compile(r"\b[A-Za-z0-9]+_\w+")   # a word with an underscore
-SKIP = set("a about can column description describe find for from get give i is me of "
-           "please purpose show tell the this what where".split())
+SKIP = set("a about all an any called can column contain contains description describe find for "
+           "from get give has have i in is me name named of please purpose show table tables tell "
+           "the this what where which with".split())
+ASKS_WHICH_TABLE = re.compile(
+    r"\b(which|what)\s+tables?\b|\btable\s+names?\b|\bwhere\b.*\bcolumn\b", re.IGNORECASE)
+NAMED = (   # the ways a question can point at a column, most certain first
+    re.compile(r"""["'`\[](\w+)["'`\]]"""),
+    re.compile(r"\b(?:named|called)\s+(\w+)", re.IGNORECASE),
+    re.compile(r"\b(?:contains?|has|have|includes?)\s+(?:the\s+|a\s+)?(\w+)(?:\s+column)?\s*\??\s*$",
+               re.IGNORECASE),
+)
+MAX_LISTED = 40
 
 
 def table_purpose(question, earlier=()):
@@ -27,6 +38,29 @@ def table_purpose(question, earlier=()):
             if reply:
                 return reply, name
     return None
+
+
+def column_tables(question, catalog):
+    """Return (reply, column name) listing the tables that have a column, or None."""
+    if not ASKS_WHICH_TABLE.search(question):
+        return None
+    name = _column_name(question)
+    if not name:
+        return None
+    try:
+        rows = metadata.tables_with_column(name)
+    except Exception:   # Fabric unreachable: the local catalog can still answer
+        logging.exception("Column description lookup failed")
+        rows = []
+    if not rows:
+        rows = [(full.rsplit(".[", 1)[0], catalog.notes.get(full, ("", ""))[0])
+                for full in catalog.by_column.get(name.lower(), [])]
+    if not rows:
+        return None     # not a column we know, so let the normal steps handle it
+    lines = [f"{table}: {note}" if note else str(table) for table, note in rows[:MAX_LISTED]]
+    if len(rows) > MAX_LISTED:
+        lines.append(f"...and {len(rows) - MAX_LISTED} more.")
+    return f"Column {name} is in:\n" + "\n".join(lines), name
 
 
 def column_description(question):
@@ -57,6 +91,10 @@ def _describe_table(name):
 
 def _column_name(question):
     """Pick the column name out of a question, or None."""
+    for pattern in NAMED:
+        match = pattern.search(question)
+        if match and match.group(1).lower() not in SKIP:
+            return match.group(1)
     words = re.findall(r"\w+", question)
     for word in words:   # names like ClosedDate or Drawing_Ref_No
         if "_" in word or re.search(r"[a-z][A-Z]", word):

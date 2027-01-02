@@ -26,6 +26,16 @@ def table_columns(table):
     return [r["col"] for r in rows]
 
 
+def tables_with_column(column):
+    """(table name, description) for every table recorded as having this column."""
+    rows = run_query(
+        f"SELECT {TABLE_NAME} AS tbl, MAX(CAST({TEXT} AS NVARCHAR(1000))) AS text "
+        f"FROM {COLUMN_NOTES} WHERE LOWER({COLUMN_NAME}) = LOWER(?) "
+        f"GROUP BY {TABLE_NAME} ORDER BY 1",
+        (column,))
+    return [(r["tbl"], str(r["text"] or "").strip()) for r in rows]
+
+
 def column_notes(column):
     """Up to ten (table name, description) pairs for a column name."""
     rows = run_query(
