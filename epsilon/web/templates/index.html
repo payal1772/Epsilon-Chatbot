@@ -9,23 +9,34 @@
 <body>
   <main class="chat">
     <header>
-      <div class="header-top">
+      <span class="logo">
+        <img src="{{ url_for('static', filename='images/epsilon.jfif') }}"
+            alt="Epsilon Logo"
+            class="company-logo">
+      </span>
+      <div class="title">
         <h1>Epsilon data assistant</h1>
-        <button type="button" id="theme-toggle">🌙 Dark mode</button>
+        <p>{% if offline %}Running offline{% else %}Online{% endif %}</p>
       </div>
-      <p>Ask about your data, tables or columns.{% if offline %} Running offline.{% endif %}</p>
+      <button type="button" id="new-chat">New chat</button>
+      <button type="button" id="theme-toggle"></button>
     </header>
     <div id="log" aria-live="polite">
-      <div class="msg bot">Hello! Ask me about your project data.</div>
-    </div>
-    <div id="chips">
-      <button type="button">What is your purpose?</button>
-      <button type="button">What tables are available?</button>
-      <button type="button">What is PROJECT_CODE?</button>
+      <section id="welcome">
+        <h2>What would you like to know?</h2>
+        <p>Ask about your data, tables or columns.</p>
+        <div id="chips">
+          <button type="button" data-q="What is your purpose?"><b>What can you do?</b><span>See how the assistant helps</span></button>
+          <button type="button" data-q="What tables are available?"><b>Browse tables</b><span>List the tables you can ask about</span></button>
+          <button type="button" data-q="What is PROJECT_CODE?"><b>Explain a column</b><span>What is PROJECT_CODE?</span></button>
+        </div>
+      </section>
     </div>
     <form id="form">
-      <input id="input" aria-label="Message" placeholder="Type a message" maxlength="1000" autocomplete="off" required>
-      <button id="send">Send</button>
+      <div class="composer">
+        <input id="input" aria-label="Message" placeholder="Ask about a table or column" maxlength="1000" autocomplete="off" required>
+        <button id="send" aria-label="Send"><svg class="icon" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+      </div>
     </form>
   </main>
   <script src="{{ url_for('static', filename='script.js') }}"></script>
